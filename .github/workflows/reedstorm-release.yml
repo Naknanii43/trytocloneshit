@@ -1,8 +1,11 @@
 name: Release Reedstorm
 
-# Push a tag like "reedstorm-v1.0.0" to build every platform and publish a GitHub Release.
+# Publishes a GitHub Release (and creates its tag) for the version in SaxRack/VERSION.
+# Bump that file to release; pushing a "reedstorm-v*" tag works too.
 on:
   push:
+    branches: [ "**" ]
+    paths: [ "SaxRack/VERSION" ]
     tags: [ "reedstorm-v*" ]
   workflow_dispatch:
 
@@ -86,9 +89,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          if [[ "$TAG" != reedstorm-v* ]]; then TAG="reedstorm-nightly-$(date +%Y%m%d-%H%M)"; fi
+          if [[ "$GITHUB_REF_NAME" == reedstorm-v* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="reedstorm-v$(tr -d '[:space:]' < SaxRack/VERSION)"; fi
           VERSION="${TAG#reedstorm-}"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG exists: replacing its files"
+            gh release upload "$TAG" dist/*.zip --clobber
+            exit 0
+          fi
           gh release create "$TAG" dist/*.zip \
             --target "$GITHUB_SHA" \
             --title "Reedstorm ${VERSION}" \
