@@ -1,0 +1,28 @@
+REEDSTORM - saxophone effects rack
+==================================
+
+macOS (Apple Silicon and Intel)
+  1. Copy Reedstorm.vst3      to  ~/Library/Audio/Plug-Ins/VST3/
+     Copy Reedstorm.component to  ~/Library/Audio/Plug-Ins/Components/   (Logic, GarageBand)
+     Copy Reedstorm.app       to  /Applications                          (no DAW needed)
+     (In Finder press Cmd+Shift+G and paste the folder path.)
+  2. The build is not signed by Apple. Open Terminal and run:
+       xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Reedstorm.vst3
+       xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/Reedstorm.component
+       xattr -dr com.apple.quarantine /Applications/Reedstorm.app
+  3. Rescan plug-ins in your DAW.
+
+Windows
+  Copy Reedstorm.vst3 to  C:\Program Files\Common Files\VST3\
+  Reedstorm.exe is the standalone app.
+
+Linux
+  Copy Reedstorm.vst3 to  ~/.vst3/
+  Reedstorm is the standalone app.
+
+Using it
+  Put Reedstorm on an audio track with your sax microphone as the input.
+  It opens on the PLAY screen: choose a World, drag the Transform pad, shape it.
+  EDIT (top left) opens every module, the 4-track Loop Station and all presets.
+  Pick your saxophone under INSTRUMENT so the tuner reads your written notes.
+  Use headphones to avoid feedback.

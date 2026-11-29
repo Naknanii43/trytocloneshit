@@ -10,17 +10,25 @@ namespace rs::ui
 {
 struct World { const char* name; const char* preset; const char* vibe; juce::uint32 colour; };
 
-inline const std::array<World, 8>& worlds()
+inline const std::array<World, 16>& worlds()
 {
-    static const std::array<World, 8> w { {
-        { "Clean",     "Studio Polish",       "polished, present, mix-ready",   0xffe2b45c },
-        { "Jazz Club", "Smoky Jazz Club",     "dark, warm and close",           0xffc9875a },
-        { "Funk",      "Funk Envelope Wah",   "quacky envelope wah",            0xffffd23f },
-        { "Dream",     "Ambient Shimmer",     "endless shimmer cathedral",      0xff9cc2ff },
-        { "Synth",     "Synth Horn Lead",     "your breath plays a synth",      0xffb36bff },
-        { "Monster",   "Octave Fuzz Monster", "octave-down fuzz beast",         0xffff3d5e },
-        { "Cartoon",   "Cartoon Sax",         "boings & whistles on your notes",0xff72d66b },
-        { "Factory",   "Industrial Factory",  "clanks, grinders, crushed bits", 0xffdfe6ee },
+    static const std::array<World, 16> w { {
+        { "Clean",     "Studio Polish",       "polished, present, mix-ready",    0xffe2b45c },
+        { "Pop Lead",  "Bright Pop Lead",     "glossy 80s lead, wide chorus",    0xffffe08a },
+        { "Jazz Club", "Smoky Jazz Club",     "dark, warm and close",            0xffc9875a },
+        { "Section",   "Horn Section",        "instant 3-part harmony",          0xff72d66b },
+        { "Funk",      "Funk Envelope Wah",   "quacky envelope wah",             0xffffd23f },
+        { "Talk Box",  "Talking Sax",         "your sax says oo and ah",         0xff6cffd2 },
+        { "Growl",     "Blues Shouter Growl", "throaty roadhouse growl",         0xffff8a4d },
+        { "Monster",   "Octave Fuzz Monster", "snarling octave fuzz",            0xffff3d5e },
+        { "Dream",     "Ambient Shimmer",     "endless shimmer cathedral",       0xff9cc2ff },
+        { "Choir",     "Choir Ascension",     "high notes become a choir",       0xffe9b8ff },
+        { "Dub",       "Dub Echo Chamber",    "wobbly ping-pong tape echo",      0xff4dd6a8 },
+        { "Lo-Fi",     "Lo-Fi Tape Memory",   "worn cassette, seasick wow",      0xffb8a27a },
+        { "Synth",     "Synth Horn Lead",     "your breath plays a synth",       0xffb36bff },
+        { "Bells",     "Bloom Bells",         "held notes ring bell arpeggios",  0xff3ee8ff },
+        { "Cartoon",   "Cartoon Sax",         "boings & whistles on your notes", 0xff8fe36b },
+        { "Factory",   "Industrial Factory",  "clanks, grinders, crushed bits",  0xffdfe6ee },
     } };
     return w;
 }
@@ -57,28 +65,29 @@ public:
         juce::ColourGradient bg (c.withAlpha (selected ? 0.30f : 0.10f), r.getX(), r.getY(),
                                  col::panel2.withAlpha (0.95f), r.getRight(), r.getBottom(), false);
         g.setGradientFill (bg);
-        g.fillRoundedRectangle (r, 10.0f);
+        g.fillRoundedRectangle (r, 8.0f);
         g.setColour (selected ? c : (hover ? c.withAlpha (0.6f) : col::edge.brighter (0.2f)));
-        g.drawRoundedRectangle (r, 10.0f, selected ? 2.0f : 1.0f);
+        g.drawRoundedRectangle (r, 8.0f, selected ? 2.0f : 1.0f);
 
-        // a little emblem: concentric rings that fill in when chosen
-        const auto centre = juce::Point<float> (r.getX() + 26.0f, r.getY() + 28.0f);
+        // emblem on the left: concentric rings that fill in when chosen
+        const auto centre = juce::Point<float> (r.getX() + 22.0f, r.getCentreY());
         for (int k = 3; k >= 1; --k)
         {
-            const float rad = 5.0f * (float) k;
+            const float rad = 4.0f * (float) k;
             g.setColour (c.withAlpha (selected ? 0.25f * (float) (4 - k) : 0.12f * (float) (4 - k)));
             g.fillEllipse (centre.x - rad, centre.y - rad, rad * 2, rad * 2);
         }
         g.setColour (c);
-        g.fillEllipse (centre.x - 4, centre.y - 4, 8, 8);
+        g.fillEllipse (centre.x - 3.5f, centre.y - 3.5f, 7, 7);
 
-        g.setColour (selected ? col::text : col::text.withAlpha (0.85f));
-        g.setFont (font (19.0f, true));
-        g.drawText (world.name, r.withTrimmedLeft (14).withTrimmedTop (r.getHeight() * 0.42f).withHeight (24), juce::Justification::centredLeft);
+        auto text = r.withTrimmedLeft (42).withTrimmedRight (6);
+        g.setColour (selected ? col::text : col::text.withAlpha (0.88f));
+        g.setFont (font (15.5f, true));
+        g.drawText (world.name, text.withTrimmedTop (text.getHeight() * 0.5f - 19).withHeight (20), juce::Justification::centredLeft);
         g.setColour (col::dim);
-        g.setFont (font (11.5f));
-        g.drawFittedText (world.vibe, r.withTrimmedLeft (14).withTrimmedRight (8).withTrimmedTop (r.getHeight() * 0.42f + 24).toNearestInt(),
-                          juce::Justification::topLeft, 2);
+        g.setFont (font (10.5f));
+        g.drawFittedText (world.vibe, text.withTrimmedTop (text.getHeight() * 0.5f + 1).withHeight (28).toNearestInt(),
+                          juce::Justification::topLeft, 2, 0.9f);
     }
 
 private:
@@ -235,7 +244,7 @@ class PlayPage : public juce::Component
 public:
     explicit PlayPage (ReedstormProcessor& p) : proc (p), pad (p)
     {
-        for (int i = 0; i < 8; ++i)
+        for (int i = 0; i < (int) tiles.size(); ++i)
         {
             tiles[(size_t) i] = std::make_unique<WorldTile> (p, i);
             addAndMakeVisible (*tiles[(size_t) i]);
@@ -316,8 +325,9 @@ public:
         r.removeFromRight (16);
 
         left.removeFromTop (26);
-        const int th = left.getHeight() / 4, tw = left.getWidth() / 2;
-        for (int i = 0; i < 8; ++i)
+        const int rows = (int) tiles.size() / 2;
+        const int th = left.getHeight() / rows, tw = left.getWidth() / 2;
+        for (int i = 0; i < (int) tiles.size(); ++i)
             tiles[(size_t) i]->setBounds (left.getX() + (i % 2) * tw, left.getY() + (i / 2) * th, tw, th);
 
         r.removeFromTop (26);
@@ -379,7 +389,7 @@ public:
 
 private:
     ReedstormProcessor& proc;
-    std::array<std::unique_ptr<WorldTile>, 8> tiles;
+    std::array<std::unique_ptr<WorldTile>, 16> tiles;
     TransformPad pad;
     std::unique_ptr<Knob> space, tone;
     std::array<juce::TextButton, 6> harm;

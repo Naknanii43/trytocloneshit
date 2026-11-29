@@ -1,0 +1,95 @@
+name: Release Reedstorm
+
+# Push a tag like "reedstorm-v1.0.0" to build every platform and publish a GitHub Release.
+on:
+  push:
+    tags: [ "reedstorm-v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: macos-latest
+            name: macOS
+          - os: windows-latest
+            name: Windows
+          - os: ubuntu-22.04
+            name: Linux
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: SaxRack
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libx11-dev libxrandr-dev libxinerama-dev \
+            libxcursor-dev libxcomposite-dev libxext-dev libfreetype-dev libfontconfig1-dev \
+            libgl1-mesa-dev ninja-build zip
+
+      - name: Configure
+        run: |
+          if [ "$RUNNER_OS" == "macOS" ]; then
+            cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          else
+            cmake -B build -DCMAKE_BUILD_TYPE=Release
+          fi
+
+      - name: Build
+        run: |
+          cmake --build build --config Release --target Reedstorm_VST3 Reedstorm_Standalone --parallel 2
+          if [ "$RUNNER_OS" == "macOS" ]; then cmake --build build --config Release --target Reedstorm_AU --parallel 2; fi
+
+      - name: Package
+        run: |
+          OUT="$GITHUB_WORKSPACE/dist"; mkdir -p "$OUT"
+          A=build/Reedstorm_artefacts/Release
+          cp INSTALL.txt "$A/" 2>/dev/null || true
+          if [ "$RUNNER_OS" == "macOS" ]; then
+            # ditto keeps the .vst3/.component/.app bundles intact (symlinks, permissions)
+            mkdir -p pkg && cp -R "$A/VST3/Reedstorm.vst3" "$A/AU/Reedstorm.component" "$A/Standalone/Reedstorm.app" INSTALL.txt pkg/
+            ditto -c -k --keepParent pkg "$OUT/Reedstorm-macOS-universal.zip"
+          elif [ "$RUNNER_OS" == "Windows" ]; then
+            mkdir -p pkg && cp -R "$A/VST3/Reedstorm.vst3" "$A/Standalone/Reedstorm.exe" INSTALL.txt pkg/
+            7z a -tzip "$OUT/Reedstorm-Windows-x64.zip" ./pkg/*
+          else
+            mkdir -p pkg && cp -R "$A/VST3/Reedstorm.vst3" "$A/Standalone/Reedstorm" INSTALL.txt pkg/
+            (cd pkg && zip -qr "$OUT/Reedstorm-Linux-x64.zip" .)
+          fi
+          ls -la "$OUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.name }}
+          path: dist/*.zip
+
+  publish:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" != reedstorm-v* ]]; then TAG="reedstorm-nightly-$(date +%Y%m%d-%H%M)"; fi
+          VERSION="${TAG#reedstorm-}"
+          gh release create "$TAG" dist/*.zip \
+            --target "$GITHUB_SHA" \
+            --title "Reedstorm ${VERSION}" \
+            --notes-file SaxRack/RELEASE_NOTES.md

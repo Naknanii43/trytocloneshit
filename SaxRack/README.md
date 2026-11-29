@@ -19,7 +19,7 @@ at the end of the chain lets you layer it all live.
 ## Start here: the PLAY screen
 Reedstorm opens on a simple screen with three steps:
 
-1. **Choose a World**: Clean, Jazz Club, Funk, Dream, Synth, Monster, Cartoon or Factory.
+1. **Choose one of 16 Worlds**: Clean, Pop Lead, Jazz Club, Section, Funk, Talk Box, Growl, Monster, Dream, Choir, Dub, Lo-Fi, Synth, Bells, Cartoon, Factory.
 2. **Transform it as you play** with one pad. Left to right turns your sax into a synth (the Morph engine); bottom to top goes from clean to chaos (gremlins, then fuzz, then beat-repeat glitches). Double-click the pad to return to the pure World. The pad is automatable and works well on an XY controller or an expression pedal.
 3. **Shape it**: **SPACE** (drier, or room, then echoes, then an endless shimmer), **TONE** (dark to bright), **HARMONY** (World / Off / 3rd / 3rd + 5th / Octaves / Power 5th), a big **FREEZE** button and a one-button **LOOP** (record, play, layer, undo, clear).
 
@@ -146,8 +146,9 @@ Each preset is built around one main effect, so presets sound clearly different 
 gain, tuner settings and your loops are kept when you switch presets.
 
 ## Getting the plugin
-GitHub Actions builds Windows, macOS and Linux binaries on every push. Open the **Actions** tab, choose the latest
-**Build Reedstorm** run, and download `Reedstorm-<OS>` from *Artifacts*. Copy `Reedstorm.vst3` to:
+Download the latest version from the repository's **Releases** page (right-hand side of the GitHub repo page). It has
+`Reedstorm-macOS-universal.zip`, `Reedstorm-Windows-x64.zip` and `Reedstorm-Linux-x64.zip`, each with an `INSTALL.txt`.
+(Builds of every commit are also on the **Actions** tab, under *Build Reedstorm*, in *Artifacts*.) Copy `Reedstorm.vst3` to:
 
 | OS | VST3 folder |
 |---|---|
